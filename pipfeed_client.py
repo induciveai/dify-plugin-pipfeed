@@ -20,6 +20,7 @@ CODE_MESSAGES = {
 }
 
 KEY_REJECTED = "api.market rejected the request. Check your api.market key and PipFeed plan."
+KEY_MALFORMED = "Your api.market key contains spaces or other characters a key cannot hold. Paste it again."
 
 
 class PipFeedError(Exception):
@@ -31,8 +32,11 @@ def extract(url: str, api_key: str) -> dict[str, Any]:
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.netloc:
         raise PipFeedError("Enter a full article address that starts with http:// or https://.")
+    api_key = (api_key or "").strip()
     if not api_key:
         raise PipFeedError("Add your api.market key in the plugin settings.")
+    if not all("!" <= char <= "~" for char in api_key):
+        raise PipFeedError(KEY_MALFORMED)
     try:
         response = requests.post(
             ENDPOINT,
@@ -41,10 +45,10 @@ def extract(url: str, api_key: str) -> dict[str, Any]:
             timeout=40,
             allow_redirects=False,
         )
-    except requests.Timeout as error:
-        raise PipFeedError(CODE_MESSAGES["timeout"]) from error
-    except (requests.RequestException, ValueError) as error:
-        raise PipFeedError("Could not reach PipFeed. Try again later.") from error
+    except requests.Timeout:
+        raise PipFeedError(CODE_MESSAGES["timeout"]) from None
+    except (requests.RequestException, ValueError):
+        raise PipFeedError("Could not reach PipFeed. Try again later.") from None
     try:
         body = response.json()
     except ValueError:

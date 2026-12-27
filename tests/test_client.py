@@ -1,3 +1,4 @@
+import traceback
 import unittest
 from unittest import mock
 
@@ -56,6 +57,35 @@ class ExtractTest(unittest.TestCase):
                 with self.assertRaises(PipFeedError):
                     extract(url, "key")
         post.assert_not_called()
+
+    def test_malformed_key_is_not_sent_or_echoed(self):
+        with mock.patch.object(pipfeed_client.requests, "post") as post:
+            for key in ("FAKEKEY123\nFAKEKEY456", "FAKEKEY123 FAKEKEY456", "FAKEKEY123\u00e9"):
+                try:
+                    extract("https://example.com/a", key)
+                except PipFeedError as error:
+                    trace = "".join(traceback.format_exception(error))
+                else:
+                    self.fail("malformed key accepted")
+                self.assertNotIn("FAKEKEY", trace)
+        post.assert_not_called()
+
+    def test_surrounding_whitespace_is_stripped(self):
+        with mock.patch.object(pipfeed_client.requests, "post", return_value=reply(200, {"text": "body"})) as post:
+            extract("https://example.com/a", " key\n")
+        self.assertEqual(post.call_args.kwargs["headers"], {"x-api-market-key": "key"})
+
+    def test_request_error_is_not_chained(self):
+        key = "FAKE" + "KEY123"
+        failure = requests.exceptions.InvalidHeader(key)
+        with mock.patch.object(pipfeed_client.requests, "post", side_effect=failure):
+            try:
+                extract("https://example.com/a", key)
+            except PipFeedError as error:
+                trace = "".join(traceback.format_exception(error))
+            else:
+                self.fail("request error swallowed")
+        self.assertNotIn(key, trace)
 
 
 if __name__ == "__main__":
