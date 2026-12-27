@@ -1,0 +1,27 @@
+identity:
+  author: induciveai
+  name: pipfeed
+  label:
+    en_US: PipFeed Article Extractor
+  description:
+    en_US: Article URL in, title, author, date, image, clean text, Markdown and summary out.
+  icon: icon.svg
+  tags:
+    - news
+    - utilities
+credentials_for_provider:
+  api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: api.market API key
+    placeholder:
+      en_US: Your api.market key with a PipFeed plan
+    help:
+      en_US: Start a PipFeed plan and copy your key. Saving the key reads one article, which uses one call.
+    url: https://api.market/store/pipfeed/parse
+tools:
+  - tools/extract_article.yaml
+extra:
+  python:
+    source: provider/pipfeed.py
