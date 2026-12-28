@@ -1,0 +1,35 @@
+version: 0.0.1
+type: plugin
+author: induciveai
+name: pipfeed
+label:
+  en_US: PipFeed Article Extractor
+description:
+  en_US: Turn an article URL into named workflow variables - title, author, date, image, clean text, Markdown and summary.
+icon: icon.svg
+created_at: "2026-12-28T05:30:00Z"
+repo: https://github.com/induciveai/dify-plugin-pipfeed
+contact: pluck@inducive.ai
+privacy: PRIVACY.md
+resource:
+  memory: 268435456
+  permission: {}
+plugins:
+  tools:
+    - provider/pipfeed.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+  minimum_dify_version: "1.0.0"
+tags:
+  - news
+  - utilities
+network:
+  domains:
+    - prod.api.market

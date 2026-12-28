@@ -1,0 +1,57 @@
+identity:
+  name: extract_article
+  author: induciveai
+  label:
+    en_US: Extract Article
+description:
+  human:
+    en_US: Read one public article and get its title, author, date, image, clean text, Markdown and summary.
+  llm: Reads one public article URL and returns its title, author, publication date, site name, main image, clean text, Markdown and an extractive summary. Use it when you have the link to a news story or blog post.
+parameters:
+  - name: url
+    type: string
+    required: true
+    label:
+      en_US: Article URL
+    human_description:
+      en_US: Address of a public article.
+    llm_description: Full http or https address of one public article.
+    form: llm
+output_schema:
+  type: object
+  properties:
+    url:
+      type: string
+      description: The address that was read
+    title:
+      type: string
+      description: Article title
+    author:
+      type: string
+      description: Author, empty when not found
+    date:
+      type: string
+      description: Publication date, empty when not found
+    site_name:
+      type: string
+      description: Site name
+    image:
+      type: string
+      description: Main image address
+    description:
+      type: string
+      description: Page description
+    article_text:
+      type: string
+      description: Clean article text
+    article_markdown:
+      type: string
+      description: Article as Markdown
+    summary:
+      type: array
+      items:
+        type: string
+      description: Sentences picked from the article
+extra:
+  python:
+    source: tools/extract_article.py

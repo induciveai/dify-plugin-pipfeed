@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+tests/
+.git/
+.github/
+.gitignore
+SECURITY.md
